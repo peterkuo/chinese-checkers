@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://peterkuo.github.io/chinese-checkers/sitemap.xml
