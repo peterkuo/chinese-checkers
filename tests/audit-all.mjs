@@ -5,6 +5,7 @@
 // Gate 5: P2P fault injection & malformed/replay packet resilience
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -234,4 +235,12 @@ test('Gate 5: P2P rules normalization, assist permissions & malformed packet res
   assert.equal(E.applyMove(s, 'invalid-move-xyz'), null);
   assert.equal(E.decodePosition('CC1:w:sa:z99:a17'), null);
   assert.equal(E.decodePosition('CC1:w:sa::a17'), null);
+
+  // UI/P2P wiring regression guard: app.js must call exported BoardPvP.createRoom/joinRoom (never openSession)
+  assert.equal(typeof BoardPvP.createRoom, 'function');
+  assert.equal(typeof BoardPvP.joinRoom, 'function');
+  const appSrc = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(appSrc, /BoardPvP\.openSession\b/, 'app.js must not call non-existent BoardPvP.openSession');
+  assert.match(appSrc, /BoardPvP\.createRoom\(/, 'app.js must call BoardPvP.createRoom');
+  assert.match(appSrc, /BoardPvP\.joinRoom\(/, 'app.js must call BoardPvP.joinRoom');
 });

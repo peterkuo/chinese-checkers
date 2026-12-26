@@ -37,10 +37,11 @@
   let evalActive = false;
   let evalResult = null;
   let evalSelfLv = 6;
-  let evalOppLv = 3;
   let animating = false;
   let animMarble = null; // { side, x, y }
   let toastTimer = null;
+  let resignConfirmArmed = false;
+  let resignConfirmTimer = null;
 
   // Setup mode state
   let setupBoard = null;
@@ -142,22 +143,15 @@
     }
 
     const selfSel = $('evalSelfSelect');
-    const oppSel = $('evalOpponentSelect');
-    if (selfSel && oppSel) {
+    if (selfSel) {
       selfSel.innerHTML = '';
-      oppSel.innerHTML = '';
       for (const lv of CFG.levels) {
         const o1 = document.createElement('option');
         o1.value = String(lv);
         o1.textContent = t('evalSelfPrefix') + ' Lv.' + lv;
         selfSel.appendChild(o1);
-        const o2 = document.createElement('option');
-        o2.value = String(lv);
-        o2.textContent = t('evalOppPrefix') + ' Lv.' + lv;
-        oppSel.appendChild(o2);
       }
       selfSel.value = String(evalSelfLv);
-      oppSel.value = String(mode === 'ai' ? prefs.level : evalOppLv);
     }
 
     const searchEl = $('studySearch');
@@ -440,6 +434,12 @@
       const isLastEnd = lastRec && (lastRec.from === i || lastRec.to === i);
 
       const g = svgEl('g', { 'data-cell': String(i), style: 'cursor:pointer' });
+
+      // Enlarged transparent touch/click hit area for easier mobile tapping
+      g.appendChild(svgEl('circle', {
+        cx: x.toFixed(1), cy: y.toFixed(1), r: '15.5',
+        fill: 'transparent'
+      }));
 
       // Base hole
       g.appendChild(svgEl('circle', {
@@ -820,8 +820,11 @@
     // Solo vs AI: reflect actual opponent difficulty (`opponentLevel = prefs.level`).
     const oppLv = mode === 'ai' ? prefs.level : 6;
     const selfLv = mode === 'ai' ? evalSelfLv : 6;
+    const baseOpts = (mode === 'pvp' || mode === 'local')
+      ? BoardPvP.assistCapToEvalOptions(pvpRules.assistCap)
+      : { profile: prefs.evalProfile || 'fast' };
     evalResult = AI.evaluatePosition(disp, {
-      profile: prefs.evalProfile || 'fast',
+      ...baseOpts,
       opponentLevel: oppLv,
       selfLevel: selfLv,
       filterFrom: selectedCell >= 0 ? selectedCell : -1
@@ -900,10 +903,34 @@
   }
 
   function stopStudyAuto() {
-    clearInterval(studyAutoTimer);
+    clearTimeout(studyAutoTimer);
     studyAutoTimer = null;
     const pb = $('studyPlayBtn');
     if (pb) pb.setAttribute('aria-pressed', 'false');
+  }
+
+  function stepStudyForward(onDone) {
+    if (!studyGame || studyPly >= studyGame.moves.length) {
+      if (onDone) onDone(false);
+      return;
+    }
+    const prevState = getDisplayState();
+    const rec = E.applyMove(prevState, studyGame.moves[studyPly]);
+    studyPly++;
+    selectedCell = -1;
+    legalForSelected = [];
+    evalResult = null;
+    renderAll();
+    if (rec) {
+      animateMovePath(rec, () => {
+        renderAll();
+        if (evalActive) runEvaluation();
+        if (onDone) onDone(true);
+      });
+    } else {
+      if (evalActive) runEvaluation();
+      if (onDone) onDone(true);
+    }
   }
 
   function handleStudyGuess(move) {
@@ -1078,8 +1105,6 @@
     $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive));
     $('evalBtn').disabled = !canUseEvalNow();
     $('evalSelfSelect').hidden = mode !== 'ai' || !evalActive;
-    $('evalOpponentSelect').hidden = mode !== 'ai' || !evalActive;
-    $('evalOpponentSelect').disabled = true; // mirrors current AI level in solo mode
 
     // Undo / Redo / Swap availability
     $('undoBtn').disabled = mode === 'spectator' || state.history.length === 0 || (mode === 'pvp' && pvpRules.undo === 'none');
@@ -1210,8 +1235,10 @@
       isCustomEndgame = true;
       prefs.jump = state.rules.jump;
       prefs.win = state.rules.win;
+      evalResult = null;
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
       showToast(t('importLoaded'));
     }
   }
@@ -1269,7 +1296,7 @@
     $('pvpCreatedBox').hidden = false;
     $('pvpLobbyStatus').textContent = t('pvpWaiting');
 
-    pvpSession = BoardPvP.openSession('host', CFG.id, code, {
+    pvpSession = BoardPvP.createRoom(CFG.id, code, {
       onStatus: (st, detail) => handlePvpStatus(st, detail),
       onMessage: msg => handlePvpMessage(msg),
       onSpectator: (peerId, count) => {
@@ -1301,7 +1328,7 @@
     mode = 'pvp';
     $('pvpLobbyStatus').textContent = t('pvpConnecting');
 
-    pvpSession = BoardPvP.openSession('guest', CFG.id, code, {
+    pvpSession = BoardPvP.joinRoom(CFG.id, code, {
       onStatus: (st, detail) => handlePvpStatus(st, detail),
       onMessage: msg => handlePvpMessage(msg)
     });
@@ -1357,7 +1384,11 @@
       state = base;
       viewPly = null;
       renderAll();
-    } else if (msg.type === 'sync' && mode === 'spectator') {
+    } else if (msg.type === 'sync' && (mode === 'spectator' || (mode === 'pvp' && pvpRole === 'guest'))) {
+      const enteredSpectator = mode !== 'spectator';
+      mode = 'spectator';
+      pvpRole = 'spectator';
+      pvpConnected = true;
       pvpRules = BoardPvP.normalizeRules(msg.rules);
       pvpGameRules = E.normalizeRules(msg.gameRules);
       const base = E.decodePosition(msg.startCode) || E.createState({ rules: pvpGameRules });
@@ -1366,8 +1397,12 @@
       }
       state = base;
       viewPly = null;
+      if ($('pvpDialog').open) $('pvpDialog').close();
+      if (enteredSpectator) showToast(t('pvpSpectating'));
       renderAll();
     } else if (msg.type === 'move' && Array.isArray(msg.path)) {
+      if (mode !== 'pvp' || state.status.over || state.turn === humanSide) return;
+      if (typeof msg.ply === 'number' && msg.ply !== state.ply + 1) return;
       const rec = E.applyMove(state, { path: msg.path });
       if (rec) {
         evalResult = null;
@@ -1377,6 +1412,12 @@
           if (evalActive) runEvaluation();
         });
         if (pvpRole === 'host') broadcastToSpectators();
+      }
+    } else if (msg.type === 'assistState') {
+      const bar = $('pvpOppAssistBar');
+      if (bar) {
+        bar.textContent = t('pvpOppAssistOn');
+        bar.hidden = !msg.active;
       }
     } else if (msg.type === 'resign') {
       pvpDisconnectReason = 'resign';
@@ -1462,7 +1503,6 @@
     $('levelSelect').addEventListener('change', e => {
       prefs.level = Number(e.target.value);
       savePrefs();
-      if ($('evalOpponentSelect')) $('evalOpponentSelect').value = String(prefs.level);
       if (evalActive) runEvaluation();
     });
 
@@ -1561,6 +1601,9 @@
       if (!canUseEvalNow()) return;
       evalActive = !evalActive;
       if (!evalActive) evalResult = null;
+      if (mode === 'pvp' && pvpSession) {
+        pvpSession.send({ type: 'assistState', active: evalActive });
+      }
       renderStatus();
       if (evalActive) runEvaluation();
       else renderBoard();
@@ -1608,6 +1651,8 @@
     togglePair('optWinAnti', 'optWinStrict');
     togglePair('pvpJumpStd', 'pvpJumpFast');
     togglePair('pvpWinAnti', 'pvpWinStrict');
+    togglePair('pvpLocalJumpStd', 'pvpLocalJumpFast');
+    togglePair('pvpLocalWinAnti', 'pvpLocalWinStrict');
     togglePair('pvpUndoConsent', 'pvpUndoNone');
 
     $('newGameBtn').addEventListener('click', () => {
@@ -1630,6 +1675,7 @@
       saveGame();
       renderAll();
       if (humanSide === 'b') scheduleAiMove();
+      else if (evalActive) runEvaluation();
     });
 
     $('restartEndgameBtn').addEventListener('click', () => {
@@ -1645,6 +1691,7 @@
       }
       $('newGameDialog').close();
       renderAll();
+      if (evalActive) runEvaluation();
     });
 
     // Modes Dialog
@@ -1660,6 +1707,12 @@
       const active = mode === 'pvp' || mode === 'spectator';
       $('pvpLobbyPanel').hidden = active;
       $('pvpActivePanel').hidden = !active;
+      if (!active) {
+        $('pvpLocalJumpStd').setAttribute('aria-pressed', String(prefs.jump !== 'fast'));
+        $('pvpLocalJumpFast').setAttribute('aria-pressed', String(prefs.jump === 'fast'));
+        $('pvpLocalWinAnti').setAttribute('aria-pressed', String(prefs.win !== 'strict'));
+        $('pvpLocalWinStrict').setAttribute('aria-pressed', String(prefs.win === 'strict'));
+      }
       if (active) {
         $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${pvpRole})`;
         $('pvpMidUndo').value = pvpRules.undo;
@@ -1725,10 +1778,12 @@
       humanSide = setupTurn;
       isCustomEndgame = true;
       viewPly = null;
+      evalResult = null;
       prefs.jump = setupRules.jump;
       prefs.win = setupRules.win;
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
     });
 
     // Study Bar
@@ -1737,16 +1792,22 @@
     $('studyPrevBtn').addEventListener('click', () => { stopStudyAuto(); if (studyPly > 0) studyPly--; renderAll(); if (evalActive) runEvaluation(); });
     $('studyNextBtn').addEventListener('click', () => {
       stopStudyAuto();
-      if (studyGame && studyPly < studyGame.moves.length) { studyPly++; renderAll(); if (evalActive) runEvaluation(); }
+      if (studyGame && studyPly < studyGame.moves.length) stepStudyForward();
     });
     $('studyPlayBtn').addEventListener('click', () => {
       if (studyAutoTimer) { stopStudyAuto(); return; }
+      if (!studyGame || studyPly >= studyGame.moves.length) return;
       $('studyPlayBtn').setAttribute('aria-pressed', 'true');
-      studyAutoTimer = setInterval(() => {
+      const scheduleNext = () => {
+        if ($('studyPlayBtn').getAttribute('aria-pressed') !== 'true') return;
         if (!studyGame || studyPly >= studyGame.moves.length) { stopStudyAuto(); return; }
-        studyPly++;
-        renderAll();
-      }, 950);
+        stepStudyForward(ok => {
+          if (!ok || $('studyPlayBtn').getAttribute('aria-pressed') !== 'true') { stopStudyAuto(); return; }
+          if (!studyGame || studyPly >= studyGame.moves.length) { stopStudyAuto(); return; }
+          studyAutoTimer = setTimeout(scheduleNext, 650);
+        });
+      };
+      studyAutoTimer = setTimeout(scheduleNext, 120);
     });
     $('studyEvalBtn').addEventListener('click', () => {
       evalActive = !evalActive;
@@ -1768,7 +1829,9 @@
       mode = 'ai';
       humanSide = state.turn;
       isCustomEndgame = true;
+      evalResult = null;
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('studyFlipBtn').addEventListener('click', () => { flipped = !flipped; renderBoard(); });
     $('studyShareBtn').addEventListener('click', () => copyText(buildShareUrl(false), t('copiedUrl'), $('studyShareBtn')));
@@ -1829,12 +1892,19 @@
       pvpLocalOrient = $('pvpLocalOrientInit').value;
       $('localOrientSelect').value = pvpLocalOrient;
       pvpRules = BoardPvP.normalizeRules({ undo: 'consent', assist: $('pvpLocalAssistSelect').value });
-      state = E.createState({ rules: { jump: prefs.jump, win: prefs.win } });
+      const localJump = $('pvpLocalJumpFast').getAttribute('aria-pressed') === 'true' ? 'fast' : 'standard';
+      const localWin = $('pvpLocalWinStrict').getAttribute('aria-pressed') === 'true' ? 'strict' : 'antiBlockade';
+      prefs.jump = localJump;
+      prefs.win = localWin;
+      savePrefs();
+      state = E.createState({ rules: { jump: localJump, win: localWin } });
       viewPly = null;
+      evalResult = null;
       flipped = false;
       $('pvpDialog').close();
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('localOrientSelect').addEventListener('change', e => {
       pvpLocalOrient = e.target.value;
@@ -1861,11 +1931,26 @@
     $('pvpActiveRematchBtn').addEventListener('click', () => {
       state = E.createState({ rules: pvpGameRules });
       pvpDisconnectReason = null;
+      evalResult = null;
       if (pvpSession) pvpSession.send({ type: 'rematch' });
       $('pvpDialog').close();
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('pvpActiveResignBtn').addEventListener('click', () => {
+      if (!resignConfirmArmed) {
+        resignConfirmArmed = true;
+        clearTimeout(resignConfirmTimer);
+        $('pvpActiveStatus').textContent = t('pvpResignConfirm');
+        showToast(t('pvpResignConfirm'), $('pvpActiveResignBtn'));
+        resignConfirmTimer = setTimeout(() => {
+          resignConfirmArmed = false;
+          if ($('pvpActiveStatus').textContent === t('pvpResignConfirm')) $('pvpActiveStatus').textContent = '';
+        }, 3000);
+        return;
+      }
+      resignConfirmArmed = false;
+      clearTimeout(resignConfirmTimer);
       pvpDisconnectReason = 'resign';
       state.status = { over: true, winner: E.otherSide(humanSide), reason: 'resign' };
       if (pvpSession) pvpSession.send({ type: 'resign' });
@@ -1924,8 +2009,10 @@
         mode = 'ai';
         humanSide = state.turn;
         viewPly = null;
+        evalResult = null;
         saveGame();
         renderAll();
+        if (evalActive) runEvaluation();
       }
     });
   }

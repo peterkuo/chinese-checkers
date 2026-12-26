@@ -224,8 +224,9 @@ button:disabled { opacity: 0.42; cursor: default; }
 .status-right {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 5px;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .rule-tag {
@@ -236,6 +237,9 @@ button:disabled { opacity: 0.42; cursor: default; }
   border: 1px solid var(--line);
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 11rem;
 }
 
 #statusMeta {
@@ -360,7 +364,7 @@ button:disabled { opacity: 0.42; cursor: default; }
 .board-wrap {
   width: 100%;
   height: auto;
-  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 210px) * 0.926));
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 172px) * 0.926));
   max-height: 100%;
   aspect-ratio: 500 / 540;
   border-radius: 14px;
@@ -388,27 +392,26 @@ button:disabled { opacity: 0.42; cursor: default; }
 
 .move-slot {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.eval-slot {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 
 .end-slot {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 5px;
+  min-width: 0;
+}
+
+.end-slot > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .action-bar button {
   flex-direction: row;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 5px 6px;
   border-radius: 11px;
   background: var(--surface);
@@ -425,7 +428,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   min-width: 0;
   max-width: none;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.78rem;
   border-radius: 11px;
   background: var(--surface);
@@ -612,6 +615,26 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
 .help-group h3, .notation-section h3 {
   margin: 0 0 4px;
   font-size: 0.94rem;
+}
+
+.help-details {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.help-details summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.help-details-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .help-group p, .notation-section p {
@@ -972,16 +995,13 @@ footer a { color: var(--accent); }
           <span class="btn-icon" aria-hidden="true">⇅</span>
           <span class="btn-label" data-text="swap">Swap</span>
         </button>
-      </div>
-      <div id="evalSlot" class="eval-slot">
         <button id="evalBtn" type="button" aria-pressed="false">
           <span class="btn-icon" aria-hidden="true">◎</span>
           <span class="btn-label" data-text="evaluate">Evaluate</span>
         </button>
-        <select id="evalSelfSelect" class="eval-mini-sel" aria-label="Assume my strength"></select>
-        <select id="evalOpponentSelect" class="eval-mini-sel" aria-label="Assume opponent"></select>
       </div>
       <div id="bottomEndSlot" class="end-slot">
+        <select id="evalSelfSelect" class="eval-mini-sel" aria-label="Assume my strength" hidden></select>
         <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
           <span class="btn-icon" aria-hidden="true">↺</span>
           <span class="btn-label" data-text="newGameShort">New game</span>
@@ -1093,18 +1113,20 @@ footer a { color: var(--accent); }
       </div>
     </section>
 
-    <section class="help-group">
-      <h3 data-text="shortcutsTitle">Shortcuts &amp; Automation</h3>
-      <p data-html="shortcutsUrlHelp"></p>
-      <div class="btn-row">
-        <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
+    <details class="help-group help-details">
+      <summary data-text="shortcutsTitle">Shortcuts &amp; Automation</summary>
+      <div class="help-details-body">
+        <p data-html="shortcutsUrlHelp"></p>
+        <div class="btn-row">
+          <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
+        </div>
+        <p id="copyUrlStatus" class="inline-status" role="status"></p>
+        <p data-html="siriStep1"></p>
+        <p data-html="siriStep2"></p>
+        <p data-html="siriStep3"></p>
+        <p class="muted" data-text="siriLocalNote"></p>
       </div>
-      <p id="copyUrlStatus" class="inline-status" role="status"></p>
-      <p data-html="siriStep1"></p>
-      <p data-html="siriStep2"></p>
-      <p data-html="siriStep3"></p>
-      <p class="muted" data-text="siriLocalNote"></p>
-    </section>
+    </details>
 
     <p data-text="fixedVersion"></p>
 
@@ -1368,6 +1390,20 @@ SOFTWARE.</pre></details>
       </div>
 
       <div id="pvpPaneLocal" class="newgame-opts" hidden>
+        <div class="seg-row">
+          <span data-text="jumpRuleLabel">Jump rule</span>
+          <div class="seg-group">
+            <button id="pvpLocalJumpStd" type="button" class="seg-btn" aria-pressed="true" data-text="ruleJumpStd">Standard</button>
+            <button id="pvpLocalJumpFast" type="button" class="seg-btn" aria-pressed="false" data-text="ruleJumpFast">Fast-Pace</button>
+          </div>
+        </div>
+        <div class="seg-row">
+          <span data-text="winRuleLabel">Win rule</span>
+          <div class="seg-group">
+            <button id="pvpLocalWinAnti" type="button" class="seg-btn" aria-pressed="true" data-text="ruleWinAnti">Anti-Blockade</button>
+            <button id="pvpLocalWinStrict" type="button" class="seg-btn" aria-pressed="false" data-text="ruleWinStrict">Strict 10</button>
+          </div>
+        </div>
         <div class="pref-row">
           <span data-text="pvpLocalOrientLabel">Board layout</span>
           <select id="pvpLocalOrientInit" aria-label="Board layout">
@@ -1441,7 +1477,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1666,7 +1702,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Opponent is using AI assist.",
+    "pvpResignConfirm": "Tap Resign again to confirm."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1887,7 +1925,9 @@ const messages = {
     "siriStep2": "<strong>2. 建立捷徑：</strong>在「捷徑」建立「打開 URL」並貼上設定網址。",
     "siriStep3": "<strong>3. 語音呼叫：</strong>說出<strong>「嘿 Siri，中國跳棋」</strong>即可啟動。",
     "siriLocalNote": "本機預覽模式：正式發布 HTTPS 後將自動產生已簽署 .shortcut 檔。",
-    "otherApps": "查看 TaiOne 的更多小工具 ↗"
+    "otherApps": "查看 TaiOne 的更多小工具 ↗",
+    "pvpOppAssistOn": "對手正在使用 AI 輔助評估。",
+    "pvpResignConfirm": "請再點一次「認輸」以確認。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2108,7 +2148,9 @@ const messages = {
     "siriStep2": "<strong>2. 建立捷徑：</strong>在「捷徑」建立「打開 URL」並貼上設定網址。",
     "siriStep3": "<strong>3. 語音呼叫：</strong>說出<strong>「嘿 Siri，中國跳棋」</strong>即可啟動。",
     "siriLocalNote": "本機預覽模式：正式發布 HTTPS 後將自動產生已簽署 .shortcut 檔。",
-    "otherApps": "查看 TaiOne 的更多小工具 ↗"
+    "otherApps": "查看 TaiOne 的更多小工具 ↗",
+    "pvpOppAssistOn": "对手正在使用 AI 辅助评估。",
+    "pvpResignConfirm": "请再点一次「认输」以确认。"
   },
   "ja": {
     "name": "日本語",
@@ -2329,7 +2371,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "相手がAIアシストを使用中です。",
+    "pvpResignConfirm": "確認のためもう一度「投了」を押してください。"
   },
   "ko": {
     "name": "한국어",
@@ -2550,7 +2594,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "상대가 AI 보조를 사용 중입니다.",
+    "pvpResignConfirm": "확인하려면 기권을 한 번 더 누르세요."
   },
   "es": {
     "name": "Español",
@@ -2771,7 +2817,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "El rival está usando asistencia de IA.",
+    "pvpResignConfirm": "Pulsa Rendirse otra vez para confirmar."
   },
   "pt": {
     "name": "Português",
@@ -2992,7 +3040,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "O oponente está usando assistência de IA.",
+    "pvpResignConfirm": "Toque em Desistir novamente para confirmar."
   },
   "fr": {
     "name": "Français",
@@ -3213,7 +3263,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "L’adversaire utilise l’assistance IA.",
+    "pvpResignConfirm": "Appuyez à nouveau sur Abandonner pour confirmer."
   },
   "de": {
     "name": "Deutsch",
@@ -3434,7 +3486,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Der Gegner nutzt KI-Unterstützung.",
+    "pvpResignConfirm": "Zum Bestätigen erneut auf Aufgeben tippen."
   },
   "it": {
     "name": "Italiano",
@@ -3655,7 +3709,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "L’avversario sta usando l’assistenza IA.",
+    "pvpResignConfirm": "Tocca di nuovo Abbandona per confermare."
   },
   "ru": {
     "name": "Русский",
@@ -3876,7 +3932,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Соперник использует подсказки ИИ.",
+    "pvpResignConfirm": "Нажмите «Сдаться» ещё раз для подтверждения."
   },
   "tr": {
     "name": "Türkçe",
@@ -4097,7 +4155,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Rakip yapay zekâ desteği kullanıyor.",
+    "pvpResignConfirm": "Onaylamak için Pes Et düğmesine tekrar dokunun."
   },
   "ar": {
     "name": "العربية",
@@ -4318,7 +4378,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "يستخدم الخصم مساعدة الذكاء الاصطناعي.",
+    "pvpResignConfirm": "اضغط على الاستسلام مرة أخرى للتأكيد."
   },
   "hi": {
     "name": "हिन्दी",
@@ -4539,7 +4601,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "प्रतिद्वंद्वी AI सहायता का उपयोग कर रहा है।",
+    "pvpResignConfirm": "पुष्टि के लिए फिर से हार मानें पर टैप करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -4760,7 +4824,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "প্রতিপক্ষ AI সহায়তা ব্যবহার করছে।",
+    "pvpResignConfirm": "নিশ্চিত করতে আবার হার মানুন ট্যাপ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4981,7 +5047,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Lawan sedang menggunakan bantuan AI.",
+    "pvpResignConfirm": "Ketuk Menyerah lagi untuk konfirmasi."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5202,7 +5270,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Đối thủ đang dùng trợ giúp AI.",
+    "pvpResignConfirm": "Nhấn Đầu hàng lần nữa để xác nhận."
   },
   "th": {
     "name": "ไทย",
@@ -5423,7 +5493,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "ฝ่ายตรงข้ามกำลังใช้ตัวช่วย AI",
+    "pvpResignConfirm": "แตะยอมแพ้อีกครั้งเพื่อยืนยัน"
   }
 };
 
@@ -8658,10 +8730,11 @@ if (typeof module !== 'undefined' && module.exports) {
   let evalActive = false;
   let evalResult = null;
   let evalSelfLv = 6;
-  let evalOppLv = 3;
   let animating = false;
   let animMarble = null; // { side, x, y }
   let toastTimer = null;
+  let resignConfirmArmed = false;
+  let resignConfirmTimer = null;
 
   // Setup mode state
   let setupBoard = null;
@@ -8763,22 +8836,15 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     const selfSel = $('evalSelfSelect');
-    const oppSel = $('evalOpponentSelect');
-    if (selfSel && oppSel) {
+    if (selfSel) {
       selfSel.innerHTML = '';
-      oppSel.innerHTML = '';
       for (const lv of CFG.levels) {
         const o1 = document.createElement('option');
         o1.value = String(lv);
         o1.textContent = t('evalSelfPrefix') + ' Lv.' + lv;
         selfSel.appendChild(o1);
-        const o2 = document.createElement('option');
-        o2.value = String(lv);
-        o2.textContent = t('evalOppPrefix') + ' Lv.' + lv;
-        oppSel.appendChild(o2);
       }
       selfSel.value = String(evalSelfLv);
-      oppSel.value = String(mode === 'ai' ? prefs.level : evalOppLv);
     }
 
     const searchEl = $('studySearch');
@@ -9061,6 +9127,12 @@ if (typeof module !== 'undefined' && module.exports) {
       const isLastEnd = lastRec && (lastRec.from === i || lastRec.to === i);
 
       const g = svgEl('g', { 'data-cell': String(i), style: 'cursor:pointer' });
+
+      // Enlarged transparent touch/click hit area for easier mobile tapping
+      g.appendChild(svgEl('circle', {
+        cx: x.toFixed(1), cy: y.toFixed(1), r: '15.5',
+        fill: 'transparent'
+      }));
 
       // Base hole
       g.appendChild(svgEl('circle', {
@@ -9441,8 +9513,11 @@ if (typeof module !== 'undefined' && module.exports) {
     // Solo vs AI: reflect actual opponent difficulty (`opponentLevel = prefs.level`).
     const oppLv = mode === 'ai' ? prefs.level : 6;
     const selfLv = mode === 'ai' ? evalSelfLv : 6;
+    const baseOpts = (mode === 'pvp' || mode === 'local')
+      ? BoardPvP.assistCapToEvalOptions(pvpRules.assistCap)
+      : { profile: prefs.evalProfile || 'fast' };
     evalResult = AI.evaluatePosition(disp, {
-      profile: prefs.evalProfile || 'fast',
+      ...baseOpts,
       opponentLevel: oppLv,
       selfLevel: selfLv,
       filterFrom: selectedCell >= 0 ? selectedCell : -1
@@ -9521,10 +9596,34 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function stopStudyAuto() {
-    clearInterval(studyAutoTimer);
+    clearTimeout(studyAutoTimer);
     studyAutoTimer = null;
     const pb = $('studyPlayBtn');
     if (pb) pb.setAttribute('aria-pressed', 'false');
+  }
+
+  function stepStudyForward(onDone) {
+    if (!studyGame || studyPly >= studyGame.moves.length) {
+      if (onDone) onDone(false);
+      return;
+    }
+    const prevState = getDisplayState();
+    const rec = E.applyMove(prevState, studyGame.moves[studyPly]);
+    studyPly++;
+    selectedCell = -1;
+    legalForSelected = [];
+    evalResult = null;
+    renderAll();
+    if (rec) {
+      animateMovePath(rec, () => {
+        renderAll();
+        if (evalActive) runEvaluation();
+        if (onDone) onDone(true);
+      });
+    } else {
+      if (evalActive) runEvaluation();
+      if (onDone) onDone(true);
+    }
   }
 
   function handleStudyGuess(move) {
@@ -9699,8 +9798,6 @@ if (typeof module !== 'undefined' && module.exports) {
     $('studyEvalBtn').setAttribute('aria-pressed', String(evalActive));
     $('evalBtn').disabled = !canUseEvalNow();
     $('evalSelfSelect').hidden = mode !== 'ai' || !evalActive;
-    $('evalOpponentSelect').hidden = mode !== 'ai' || !evalActive;
-    $('evalOpponentSelect').disabled = true; // mirrors current AI level in solo mode
 
     // Undo / Redo / Swap availability
     $('undoBtn').disabled = mode === 'spectator' || state.history.length === 0 || (mode === 'pvp' && pvpRules.undo === 'none');
@@ -9831,8 +9928,10 @@ if (typeof module !== 'undefined' && module.exports) {
       isCustomEndgame = true;
       prefs.jump = state.rules.jump;
       prefs.win = state.rules.win;
+      evalResult = null;
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
       showToast(t('importLoaded'));
     }
   }
@@ -9890,7 +9989,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('pvpCreatedBox').hidden = false;
     $('pvpLobbyStatus').textContent = t('pvpWaiting');
 
-    pvpSession = BoardPvP.openSession('host', CFG.id, code, {
+    pvpSession = BoardPvP.createRoom(CFG.id, code, {
       onStatus: (st, detail) => handlePvpStatus(st, detail),
       onMessage: msg => handlePvpMessage(msg),
       onSpectator: (peerId, count) => {
@@ -9922,7 +10021,7 @@ if (typeof module !== 'undefined' && module.exports) {
     mode = 'pvp';
     $('pvpLobbyStatus').textContent = t('pvpConnecting');
 
-    pvpSession = BoardPvP.openSession('guest', CFG.id, code, {
+    pvpSession = BoardPvP.joinRoom(CFG.id, code, {
       onStatus: (st, detail) => handlePvpStatus(st, detail),
       onMessage: msg => handlePvpMessage(msg)
     });
@@ -9978,7 +10077,11 @@ if (typeof module !== 'undefined' && module.exports) {
       state = base;
       viewPly = null;
       renderAll();
-    } else if (msg.type === 'sync' && mode === 'spectator') {
+    } else if (msg.type === 'sync' && (mode === 'spectator' || (mode === 'pvp' && pvpRole === 'guest'))) {
+      const enteredSpectator = mode !== 'spectator';
+      mode = 'spectator';
+      pvpRole = 'spectator';
+      pvpConnected = true;
       pvpRules = BoardPvP.normalizeRules(msg.rules);
       pvpGameRules = E.normalizeRules(msg.gameRules);
       const base = E.decodePosition(msg.startCode) || E.createState({ rules: pvpGameRules });
@@ -9987,8 +10090,12 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       state = base;
       viewPly = null;
+      if ($('pvpDialog').open) $('pvpDialog').close();
+      if (enteredSpectator) showToast(t('pvpSpectating'));
       renderAll();
     } else if (msg.type === 'move' && Array.isArray(msg.path)) {
+      if (mode !== 'pvp' || state.status.over || state.turn === humanSide) return;
+      if (typeof msg.ply === 'number' && msg.ply !== state.ply + 1) return;
       const rec = E.applyMove(state, { path: msg.path });
       if (rec) {
         evalResult = null;
@@ -9998,6 +10105,12 @@ if (typeof module !== 'undefined' && module.exports) {
           if (evalActive) runEvaluation();
         });
         if (pvpRole === 'host') broadcastToSpectators();
+      }
+    } else if (msg.type === 'assistState') {
+      const bar = $('pvpOppAssistBar');
+      if (bar) {
+        bar.textContent = t('pvpOppAssistOn');
+        bar.hidden = !msg.active;
       }
     } else if (msg.type === 'resign') {
       pvpDisconnectReason = 'resign';
@@ -10083,7 +10196,6 @@ if (typeof module !== 'undefined' && module.exports) {
     $('levelSelect').addEventListener('change', e => {
       prefs.level = Number(e.target.value);
       savePrefs();
-      if ($('evalOpponentSelect')) $('evalOpponentSelect').value = String(prefs.level);
       if (evalActive) runEvaluation();
     });
 
@@ -10182,6 +10294,9 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!canUseEvalNow()) return;
       evalActive = !evalActive;
       if (!evalActive) evalResult = null;
+      if (mode === 'pvp' && pvpSession) {
+        pvpSession.send({ type: 'assistState', active: evalActive });
+      }
       renderStatus();
       if (evalActive) runEvaluation();
       else renderBoard();
@@ -10229,6 +10344,8 @@ if (typeof module !== 'undefined' && module.exports) {
     togglePair('optWinAnti', 'optWinStrict');
     togglePair('pvpJumpStd', 'pvpJumpFast');
     togglePair('pvpWinAnti', 'pvpWinStrict');
+    togglePair('pvpLocalJumpStd', 'pvpLocalJumpFast');
+    togglePair('pvpLocalWinAnti', 'pvpLocalWinStrict');
     togglePair('pvpUndoConsent', 'pvpUndoNone');
 
     $('newGameBtn').addEventListener('click', () => {
@@ -10251,6 +10368,7 @@ if (typeof module !== 'undefined' && module.exports) {
       saveGame();
       renderAll();
       if (humanSide === 'b') scheduleAiMove();
+      else if (evalActive) runEvaluation();
     });
 
     $('restartEndgameBtn').addEventListener('click', () => {
@@ -10266,6 +10384,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       $('newGameDialog').close();
       renderAll();
+      if (evalActive) runEvaluation();
     });
 
     // Modes Dialog
@@ -10281,6 +10400,12 @@ if (typeof module !== 'undefined' && module.exports) {
       const active = mode === 'pvp' || mode === 'spectator';
       $('pvpLobbyPanel').hidden = active;
       $('pvpActivePanel').hidden = !active;
+      if (!active) {
+        $('pvpLocalJumpStd').setAttribute('aria-pressed', String(prefs.jump !== 'fast'));
+        $('pvpLocalJumpFast').setAttribute('aria-pressed', String(prefs.jump === 'fast'));
+        $('pvpLocalWinAnti').setAttribute('aria-pressed', String(prefs.win !== 'strict'));
+        $('pvpLocalWinStrict').setAttribute('aria-pressed', String(prefs.win === 'strict'));
+      }
       if (active) {
         $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${pvpRole})`;
         $('pvpMidUndo').value = pvpRules.undo;
@@ -10346,10 +10471,12 @@ if (typeof module !== 'undefined' && module.exports) {
       humanSide = setupTurn;
       isCustomEndgame = true;
       viewPly = null;
+      evalResult = null;
       prefs.jump = setupRules.jump;
       prefs.win = setupRules.win;
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
     });
 
     // Study Bar
@@ -10358,16 +10485,22 @@ if (typeof module !== 'undefined' && module.exports) {
     $('studyPrevBtn').addEventListener('click', () => { stopStudyAuto(); if (studyPly > 0) studyPly--; renderAll(); if (evalActive) runEvaluation(); });
     $('studyNextBtn').addEventListener('click', () => {
       stopStudyAuto();
-      if (studyGame && studyPly < studyGame.moves.length) { studyPly++; renderAll(); if (evalActive) runEvaluation(); }
+      if (studyGame && studyPly < studyGame.moves.length) stepStudyForward();
     });
     $('studyPlayBtn').addEventListener('click', () => {
       if (studyAutoTimer) { stopStudyAuto(); return; }
+      if (!studyGame || studyPly >= studyGame.moves.length) return;
       $('studyPlayBtn').setAttribute('aria-pressed', 'true');
-      studyAutoTimer = setInterval(() => {
+      const scheduleNext = () => {
+        if ($('studyPlayBtn').getAttribute('aria-pressed') !== 'true') return;
         if (!studyGame || studyPly >= studyGame.moves.length) { stopStudyAuto(); return; }
-        studyPly++;
-        renderAll();
-      }, 950);
+        stepStudyForward(ok => {
+          if (!ok || $('studyPlayBtn').getAttribute('aria-pressed') !== 'true') { stopStudyAuto(); return; }
+          if (!studyGame || studyPly >= studyGame.moves.length) { stopStudyAuto(); return; }
+          studyAutoTimer = setTimeout(scheduleNext, 650);
+        });
+      };
+      studyAutoTimer = setTimeout(scheduleNext, 120);
     });
     $('studyEvalBtn').addEventListener('click', () => {
       evalActive = !evalActive;
@@ -10389,7 +10522,9 @@ if (typeof module !== 'undefined' && module.exports) {
       mode = 'ai';
       humanSide = state.turn;
       isCustomEndgame = true;
+      evalResult = null;
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('studyFlipBtn').addEventListener('click', () => { flipped = !flipped; renderBoard(); });
     $('studyShareBtn').addEventListener('click', () => copyText(buildShareUrl(false), t('copiedUrl'), $('studyShareBtn')));
@@ -10450,12 +10585,19 @@ if (typeof module !== 'undefined' && module.exports) {
       pvpLocalOrient = $('pvpLocalOrientInit').value;
       $('localOrientSelect').value = pvpLocalOrient;
       pvpRules = BoardPvP.normalizeRules({ undo: 'consent', assist: $('pvpLocalAssistSelect').value });
-      state = E.createState({ rules: { jump: prefs.jump, win: prefs.win } });
+      const localJump = $('pvpLocalJumpFast').getAttribute('aria-pressed') === 'true' ? 'fast' : 'standard';
+      const localWin = $('pvpLocalWinStrict').getAttribute('aria-pressed') === 'true' ? 'strict' : 'antiBlockade';
+      prefs.jump = localJump;
+      prefs.win = localWin;
+      savePrefs();
+      state = E.createState({ rules: { jump: localJump, win: localWin } });
       viewPly = null;
+      evalResult = null;
       flipped = false;
       $('pvpDialog').close();
       saveGame();
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('localOrientSelect').addEventListener('change', e => {
       pvpLocalOrient = e.target.value;
@@ -10482,11 +10624,26 @@ if (typeof module !== 'undefined' && module.exports) {
     $('pvpActiveRematchBtn').addEventListener('click', () => {
       state = E.createState({ rules: pvpGameRules });
       pvpDisconnectReason = null;
+      evalResult = null;
       if (pvpSession) pvpSession.send({ type: 'rematch' });
       $('pvpDialog').close();
       renderAll();
+      if (evalActive) runEvaluation();
     });
     $('pvpActiveResignBtn').addEventListener('click', () => {
+      if (!resignConfirmArmed) {
+        resignConfirmArmed = true;
+        clearTimeout(resignConfirmTimer);
+        $('pvpActiveStatus').textContent = t('pvpResignConfirm');
+        showToast(t('pvpResignConfirm'), $('pvpActiveResignBtn'));
+        resignConfirmTimer = setTimeout(() => {
+          resignConfirmArmed = false;
+          if ($('pvpActiveStatus').textContent === t('pvpResignConfirm')) $('pvpActiveStatus').textContent = '';
+        }, 3000);
+        return;
+      }
+      resignConfirmArmed = false;
+      clearTimeout(resignConfirmTimer);
       pvpDisconnectReason = 'resign';
       state.status = { over: true, winner: E.otherSide(humanSide), reason: 'resign' };
       if (pvpSession) pvpSession.send({ type: 'resign' });
@@ -10545,8 +10702,10 @@ if (typeof module !== 'undefined' && module.exports) {
         mode = 'ai';
         humanSide = state.turn;
         viewPly = null;
+        evalResult = null;
         saveGame();
         renderAll();
+        if (evalActive) runEvaluation();
       }
     });
   }

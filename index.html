@@ -116,16 +116,13 @@
           <span class="btn-icon" aria-hidden="true">⇅</span>
           <span class="btn-label" data-text="swap">Swap</span>
         </button>
-      </div>
-      <div id="evalSlot" class="eval-slot">
         <button id="evalBtn" type="button" aria-pressed="false">
           <span class="btn-icon" aria-hidden="true">◎</span>
           <span class="btn-label" data-text="evaluate">Evaluate</span>
         </button>
-        <select id="evalSelfSelect" class="eval-mini-sel" aria-label="Assume my strength"></select>
-        <select id="evalOpponentSelect" class="eval-mini-sel" aria-label="Assume opponent"></select>
       </div>
       <div id="bottomEndSlot" class="end-slot">
+        <select id="evalSelfSelect" class="eval-mini-sel" aria-label="Assume my strength" hidden></select>
         <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
           <span class="btn-icon" aria-hidden="true">↺</span>
           <span class="btn-label" data-text="newGameShort">New game</span>
@@ -237,18 +234,20 @@
       </div>
     </section>
 
-    <section class="help-group">
-      <h3 data-text="shortcutsTitle">Shortcuts &amp; Automation</h3>
-      <p data-html="shortcutsUrlHelp"></p>
-      <div class="btn-row">
-        <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
+    <details class="help-group help-details">
+      <summary data-text="shortcutsTitle">Shortcuts &amp; Automation</summary>
+      <div class="help-details-body">
+        <p data-html="shortcutsUrlHelp"></p>
+        <div class="btn-row">
+          <button id="copySettingsUrlBtn" type="button" class="small-btn" data-text="copySettingsUrl">Copy current settings URL</button>
+        </div>
+        <p id="copyUrlStatus" class="inline-status" role="status"></p>
+        <p data-html="siriStep1"></p>
+        <p data-html="siriStep2"></p>
+        <p data-html="siriStep3"></p>
+        <p class="muted" data-text="siriLocalNote"></p>
       </div>
-      <p id="copyUrlStatus" class="inline-status" role="status"></p>
-      <p data-html="siriStep1"></p>
-      <p data-html="siriStep2"></p>
-      <p data-html="siriStep3"></p>
-      <p class="muted" data-text="siriLocalNote"></p>
-    </section>
+    </details>
 
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
@@ -515,6 +514,20 @@
       </div>
 
       <div id="pvpPaneLocal" class="newgame-opts" hidden>
+        <div class="seg-row">
+          <span data-text="jumpRuleLabel">Jump rule</span>
+          <div class="seg-group">
+            <button id="pvpLocalJumpStd" type="button" class="seg-btn" aria-pressed="true" data-text="ruleJumpStd">Standard</button>
+            <button id="pvpLocalJumpFast" type="button" class="seg-btn" aria-pressed="false" data-text="ruleJumpFast">Fast-Pace</button>
+          </div>
+        </div>
+        <div class="seg-row">
+          <span data-text="winRuleLabel">Win rule</span>
+          <div class="seg-group">
+            <button id="pvpLocalWinAnti" type="button" class="seg-btn" aria-pressed="true" data-text="ruleWinAnti">Anti-Blockade</button>
+            <button id="pvpLocalWinStrict" type="button" class="seg-btn" aria-pressed="false" data-text="ruleWinStrict">Strict 10</button>
+          </div>
+        </div>
         <div class="pref-row">
           <span data-text="pvpLocalOrientLabel">Board layout</span>
           <select id="pvpLocalOrientInit" aria-label="Board layout">

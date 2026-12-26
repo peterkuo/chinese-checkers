@@ -220,7 +220,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Opponent is using AI assist.",
+    "pvpResignConfirm": "Tap Resign again to confirm."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -441,7 +443,9 @@ const messages = {
     "siriStep2": "<strong>2. 建立捷徑：</strong>在「捷徑」建立「打開 URL」並貼上設定網址。",
     "siriStep3": "<strong>3. 語音呼叫：</strong>說出<strong>「嘿 Siri，中國跳棋」</strong>即可啟動。",
     "siriLocalNote": "本機預覽模式：正式發布 HTTPS 後將自動產生已簽署 .shortcut 檔。",
-    "otherApps": "查看 TaiOne 的更多小工具 ↗"
+    "otherApps": "查看 TaiOne 的更多小工具 ↗",
+    "pvpOppAssistOn": "對手正在使用 AI 輔助評估。",
+    "pvpResignConfirm": "請再點一次「認輸」以確認。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -662,7 +666,9 @@ const messages = {
     "siriStep2": "<strong>2. 建立捷徑：</strong>在「捷徑」建立「打開 URL」並貼上設定網址。",
     "siriStep3": "<strong>3. 語音呼叫：</strong>說出<strong>「嘿 Siri，中國跳棋」</strong>即可啟動。",
     "siriLocalNote": "本機預覽模式：正式發布 HTTPS 後將自動產生已簽署 .shortcut 檔。",
-    "otherApps": "查看 TaiOne 的更多小工具 ↗"
+    "otherApps": "查看 TaiOne 的更多小工具 ↗",
+    "pvpOppAssistOn": "对手正在使用 AI 辅助评估。",
+    "pvpResignConfirm": "请再点一次「认输」以确认。"
   },
   "ja": {
     "name": "日本語",
@@ -883,7 +889,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "相手がAIアシストを使用中です。",
+    "pvpResignConfirm": "確認のためもう一度「投了」を押してください。"
   },
   "ko": {
     "name": "한국어",
@@ -1104,7 +1112,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "상대가 AI 보조를 사용 중입니다.",
+    "pvpResignConfirm": "확인하려면 기권을 한 번 더 누르세요."
   },
   "es": {
     "name": "Español",
@@ -1325,7 +1335,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "El rival está usando asistencia de IA.",
+    "pvpResignConfirm": "Pulsa Rendirse otra vez para confirmar."
   },
   "pt": {
     "name": "Português",
@@ -1546,7 +1558,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "O oponente está usando assistência de IA.",
+    "pvpResignConfirm": "Toque em Desistir novamente para confirmar."
   },
   "fr": {
     "name": "Français",
@@ -1767,7 +1781,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "L’adversaire utilise l’assistance IA.",
+    "pvpResignConfirm": "Appuyez à nouveau sur Abandonner pour confirmer."
   },
   "de": {
     "name": "Deutsch",
@@ -1988,7 +2004,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Der Gegner nutzt KI-Unterstützung.",
+    "pvpResignConfirm": "Zum Bestätigen erneut auf Aufgeben tippen."
   },
   "it": {
     "name": "Italiano",
@@ -2209,7 +2227,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "L’avversario sta usando l’assistenza IA.",
+    "pvpResignConfirm": "Tocca di nuovo Abbandona per confermare."
   },
   "ru": {
     "name": "Русский",
@@ -2430,7 +2450,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Соперник использует подсказки ИИ.",
+    "pvpResignConfirm": "Нажмите «Сдаться» ещё раз для подтверждения."
   },
   "tr": {
     "name": "Türkçe",
@@ -2651,7 +2673,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Rakip yapay zekâ desteği kullanıyor.",
+    "pvpResignConfirm": "Onaylamak için Pes Et düğmesine tekrar dokunun."
   },
   "ar": {
     "name": "العربية",
@@ -2872,7 +2896,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "يستخدم الخصم مساعدة الذكاء الاصطناعي.",
+    "pvpResignConfirm": "اضغط على الاستسلام مرة أخرى للتأكيد."
   },
   "hi": {
     "name": "हिन्दी",
@@ -3093,7 +3119,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "प्रतिद्वंद्वी AI सहायता का उपयोग कर रहा है।",
+    "pvpResignConfirm": "पुष्टि के लिए फिर से हार मानें पर टैप करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -3314,7 +3342,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "প্রতিপক্ষ AI সহায়তা ব্যবহার করছে।",
+    "pvpResignConfirm": "নিশ্চিত করতে আবার হার মানুন ট্যাপ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3535,7 +3565,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Lawan sedang menggunakan bantuan AI.",
+    "pvpResignConfirm": "Ketuk Menyerah lagi untuk konfirmasi."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3756,7 +3788,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "Đối thủ đang dùng trợ giúp AI.",
+    "pvpResignConfirm": "Nhấn Đầu hàng lần nữa để xác nhận."
   },
   "th": {
     "name": "ไทย",
@@ -3977,7 +4011,9 @@ const messages = {
     "siriStep2": "<strong>2. Install:</strong> Create a shortcut opening the copied URL.",
     "siriStep3": "<strong>3. Call:</strong> Say <strong>“Hey Siri, Chinese Checkers”</strong>.",
     "siriLocalNote": "Local preview mode: signed .shortcut files are generated when published to HTTPS.",
-    "otherApps": "View more apps by TaiOne ↗"
+    "otherApps": "View more apps by TaiOne ↗",
+    "pvpOppAssistOn": "ฝ่ายตรงข้ามกำลังใช้ตัวช่วย AI",
+    "pvpResignConfirm": "แตะยอมแพ้อีกครั้งเพื่อยืนยัน"
   }
 };
 

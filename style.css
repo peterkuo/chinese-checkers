@@ -213,8 +213,9 @@ button:disabled { opacity: 0.42; cursor: default; }
 .status-right {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 5px;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .rule-tag {
@@ -225,6 +226,9 @@ button:disabled { opacity: 0.42; cursor: default; }
   border: 1px solid var(--line);
   color: var(--muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 11rem;
 }
 
 #statusMeta {
@@ -349,7 +353,7 @@ button:disabled { opacity: 0.42; cursor: default; }
 .board-wrap {
   width: 100%;
   height: auto;
-  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 210px) * 0.926));
+  max-width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - var(--top-gap) - 172px) * 0.926));
   max-height: 100%;
   aspect-ratio: 500 / 540;
   border-radius: 14px;
@@ -377,27 +381,26 @@ button:disabled { opacity: 0.42; cursor: default; }
 
 .move-slot {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.eval-slot {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 
 .end-slot {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 5px;
+  min-width: 0;
+}
+
+.end-slot > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .action-bar button {
   flex-direction: row;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 5px 6px;
   border-radius: 11px;
   background: var(--surface);
@@ -414,7 +417,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   min-width: 0;
   max-width: none;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   font-size: 0.78rem;
   border-radius: 11px;
   background: var(--surface);
@@ -601,6 +604,26 @@ dialog::backdrop { background: rgba(28, 26, 22, 0.42); }
 .help-group h3, .notation-section h3 {
   margin: 0 0 4px;
   font-size: 0.94rem;
+}
+
+.help-details {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.help-details summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.help-details-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .help-group p, .notation-section p {
