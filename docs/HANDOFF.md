@@ -36,3 +36,9 @@ node tools/preview.mjs 4208
 
 ## 已知限制與下一步
 - 依使用者 2026-12-25 明確授權執行 Git 本機提交、推送 GitHub Pages、同步公開目錄 `webApps` 與 Local 清單。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/chinese-checkers](https://github.com/peterkuo/chinese-checkers)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/chinese-checkers/](https://peterkuo.github.io/chinese-checkers/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `e82a66afce05b96c5c601bfa803fd18862a6d393`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
