@@ -7,6 +7,79 @@
   const CFG = ChineseCheckersConfig;
   const STORAGE_KEY = 'taione:' + CFG.id + ':state:v1';
   const PREFS_KEY = 'taione:' + CFG.id + ':prefs:v1';
+  const MISTAKES_KEY = 'taione:' + CFG.id + ':mistakes:v1';
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', active: '#dcd5c4', ink: '#2c2a26', muted: '#5c564c', line: '#d6cfc0', accent: '#38574a', accentInk: '#ffffff', red: '#b83a2d', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', active: '#c8c0ae', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', red: '#a82622', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', active: '#bacab9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', red: '#a42622', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', active: '#b9c5d1', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', red: '#a42622', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', active: '#473e34', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', red: '#ff8c82', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', active: '#353e3a', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', red: '#ff8c82', dark: true }
+  };
+  let studyPrevEval = false;
+  let reviewRunning = false;
+  let newGameArmed = false;
+  let newGameArmTimer = null;
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const s = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb), surface: s(dark ? 14 : 11), btn: s(dark ? 26 : -14), active: s(dark ? 38 : -26),
+      ink: dark ? '#f2f0eb' : '#1f1d1a', muted: dark ? '#c2beb5' : '#4a4640', line: s(dark ? 42 : -30),
+      accent: dark ? '#7cb396' : '#2f5242', accentInk: dark ? '#101814' : '#ffffff', red: dark ? '#ff8c82' : '#a82622', dark
+    };
+  }
+  function applyBgTheme(key, customHex) {
+    const p = key === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[key] || BG_PRESETS.warm);
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', p.bg);
+    rs.setProperty('--surface', p.surface);
+    rs.setProperty('--btn', p.btn);
+    rs.setProperty('--btn-active', p.active);
+    rs.setProperty('--ink', p.ink);
+    rs.setProperty('--muted', p.muted);
+    rs.setProperty('--line', p.line);
+    rs.setProperty('--accent', p.accent);
+    rs.setProperty('--accent-ink', p.accentInk);
+    rs.setProperty('--red', p.red);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', String(sw.dataset.bgTheme === key));
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = key === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  function loadMistakes() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MISTAKES_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 50) : [];
+    } catch { return []; }
+  }
+  function saveMistake(entry) {
+    if (!entry || !entry.id) return;
+    const next = loadMistakes().filter(x => x && x.id !== entry.id);
+    next.unshift({ ...entry, ts: Date.now() });
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(next.slice(0, 50))); } catch {}
+  }
 
   const $ = id => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -19,6 +92,8 @@
     sound: true,
     coords: false,
     theme: 'warm',
+    bgTheme: 'warm',
+    bgCustom: '#f4f1e8',
     evalProfile: 'fast',
     jump: 'standard',
     win: 'antiBlockade'
@@ -247,6 +322,7 @@
       }
     } catch {}
     document.documentElement.dataset.theme = prefs.theme || 'warm';
+    applyBgTheme(prefs.bgTheme || 'warm', prefs.bgCustom || '#f4f1e8');
     const st = $('soundToggle'); if (st) st.checked = !!prefs.sound;
     const ct = $('coordsToggle'); if (ct) ct.checked = !!prefs.coords;
     const th = $('themeSelect'); if (th) th.value = prefs.theme || 'warm';
@@ -557,7 +633,7 @@
     }
 
     // 4. Evaluation top-3 arrows & win% tags
-    if (evalActive && evalResult && evalResult.bestMoves && evalResult.bestMoves.length) {
+    if (evalActive && !(mode === 'study' && studyGuess) && evalResult && evalResult.bestMoves && evalResult.bestMoves.length) {
       const eGrp = svgEl('g', { 'pointer-events': 'none' });
       const colors = ['#38574a', '#5a7f6f', '#89a598'];
       evalResult.bestMoves.forEach((bm, idx) => {
@@ -804,10 +880,11 @@
   }
 
   function runEvaluation() {
-    if (!evalActive || !canUseEvalNow()) {
+    if (!evalActive || (mode === 'study' && studyGuess) || !canUseEvalNow()) {
       evalResult = null;
       renderBoard();
       renderStatus();
+      updateEvalBar();
       return;
     }
     const disp = getDisplayState();
@@ -858,8 +935,55 @@
       });
       catsEl.appendChild(btn);
     }
+    const mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'seg-btn';
+    mb.setAttribute('aria-pressed', String(studyCatFilter === 'mistakes'));
+    mb.textContent = t('cat_mistakes');
+    mb.addEventListener('click', () => { studyCatFilter = 'mistakes'; renderStudyList(); });
+    catsEl.appendChild(mb);
 
     listEl.innerHTML = '';
+    if (studyCatFilter === 'mistakes') {
+      const mistakes = loadMistakes();
+      if (!mistakes.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = t('mistakesEmpty');
+        listEl.appendChild(empty);
+        return;
+      }
+      for (const m of mistakes) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'menu-item';
+        const st = document.createElement('strong');
+        st.textContent = m.title;
+        const sp = document.createElement('span');
+        sp.textContent = m.desc || '';
+        btn.appendChild(st);
+        btn.appendChild(sp);
+        btn.addEventListener('click', () => {
+          $('studyDialog').close();
+          if (m.gameId) {
+            const g = Classics.GAMES.find(x => x.id === m.gameId);
+            if (g) { enterStudyGame(g, m.ply || 0); return; }
+          }
+          if (m.code) {
+            const parsed = E.decodePosition(m.code);
+            if (parsed) {
+              mode = 'ai';
+              state = parsed;
+              viewPly = null;
+              humanSide = state.turn;
+              renderAll();
+            }
+          }
+        });
+        listEl.appendChild(btn);
+      }
+      return;
+    }
     const filtered = Classics.GAMES.filter(g => {
       if (studyCatFilter !== 'all' && g.cat !== studyCatFilter) return false;
       if (!q) return true;
@@ -945,10 +1069,37 @@
       playClickSound(640);
       renderAll();
       if (evalActive) runEvaluation();
-    } else {
-      $('studyStatus').textContent = t('studyGuessWrong', { got: actual });
-      playClickSound(280);
+      return;
     }
+    let isGoodAlt = false;
+    try {
+      const baseExp = getDisplayState();
+      const baseAlt = getDisplayState();
+      if (E.applyMove(baseExp, expected) && E.applyMove(baseAlt, move)) {
+        const evExp = AI.evaluatePosition(baseExp, { profile: 'fast', opponentLevel: 6 });
+        const evAlt = AI.evaluatePosition(baseAlt, { profile: 'fast', opponentLevel: 6 });
+        if (evExp && evAlt && Math.abs((Number(evExp.winPct) || 50) - (Number(evAlt.winPct) || 50)) <= 3) isGoodAlt = true;
+      }
+    } catch {}
+    if (isGoodAlt) {
+      $('studyStatus').textContent = t('studyGuessGood').replace('{move}', expected);
+      studyPly++;
+      selectedCell = -1;
+      legalForSelected = [];
+      playClickSound(600);
+      renderAll();
+      if (evalActive) runEvaluation();
+      return;
+    }
+    saveMistake({
+      id: `study_${studyGame.id}_${studyPly}`,
+      gameId: studyGame.id,
+      ply: studyPly,
+      title: `${Classics.localized(studyGame.title, lang)} · #${studyPly + 1}`,
+      desc: t('studyGuessWrong', { got: actual })
+    });
+    $('studyStatus').textContent = t('studyGuessWrong', { got: actual });
+    playClickSound(280);
   }
 
   function renderStudyPanel() {
@@ -1145,12 +1296,129 @@
     if (act && act.scrollIntoView) act.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
+  function updateEvalBar() {
+    const bar = $('evalBar');
+    const fill = $('evalBarFill');
+    if (!bar || !fill) return;
+    const hideForGuess = mode === 'study' && studyGuess;
+    if (!evalActive || hideForGuess || !evalResult || mode === 'setup') {
+      bar.hidden = true;
+      return;
+    }
+    const disp = getDisplayState();
+    const rawPct = Math.max(2, Math.min(98, Number(evalResult.winPct) || 50));
+    const redPct = disp.turn === 'w' ? rawPct : (100 - rawPct);
+    bar.hidden = false;
+    if (window.innerWidth < 900 || window.innerHeight < 580) {
+      fill.style.width = redPct.toFixed(1) + '%';
+      fill.style.height = '100%';
+    } else {
+      fill.style.height = redPct.toFixed(1) + '%';
+      fill.style.width = '100%';
+    }
+  }
+
   function renderAll() {
     renderBoard();
     renderStatus();
     renderMoveLog();
     renderSetupControls();
     renderStudyPanel();
+    updateEvalBar();
+    const revStrip = $('reviewStrip');
+    if (revStrip) {
+      const canRev = (mode === 'ai' || mode === 'local') && state.status.over && state.history.length >= 2;
+      revStrip.hidden = !canRev;
+      if (!canRev && $('reviewResults')) $('reviewResults').hidden = true;
+    }
+  }
+
+  function runPostGameReview() {
+    if (reviewRunning || state.history.length < 2) return;
+    reviewRunning = true;
+    const btn = $('reviewMistakesBtn');
+    const prog = $('reviewProgress');
+    const resBox = $('reviewResults');
+    const closeBtn = $('reviewCloseBtn');
+    if (btn) btn.disabled = true;
+    if (prog) { prog.hidden = false; prog.textContent = `0 / ${state.history.length}`; }
+    if (resBox) resBox.hidden = true;
+
+    const total = state.history.length;
+    const scores = new Array(total + 1).fill(50);
+    let idx = 0;
+    function step() {
+      const st = E.stateAtPly ? E.stateAtPly(state, idx) : null;
+      let rPct = 50;
+      if (st) {
+        if (st.status && st.status.over) rPct = st.status.winner === 'w' ? 100 : (st.status.winner === 'b' ? 0 : 50);
+        else {
+          try {
+            const ev = AI.evaluatePosition(st, { profile: 'fast', opponentLevel: 6 });
+            const raw = ev ? (Number(ev.winPct) || 50) : 50;
+            rPct = st.turn === 'w' ? raw : (100 - raw);
+          } catch {}
+        }
+      }
+      scores[idx] = Math.max(0, Math.min(100, rPct));
+      idx++;
+      if (prog) prog.textContent = `${Math.min(idx, total)} / ${total}`;
+      if (idx <= total) { setTimeout(step, 8); return; }
+
+      reviewRunning = false;
+      if (btn) btn.disabled = false;
+      if (prog) prog.hidden = true;
+      if (closeBtn) closeBtn.hidden = false;
+      if (resBox) resBox.hidden = false;
+
+      const chart = $('reviewChart');
+      if (chart) {
+        chart.textContent = '';
+        chart.appendChild(svgEl('line', { x1: 0, y1: 22, x2: 280, y2: 22, stroke: 'var(--line)', 'stroke-dasharray': '3 3', 'stroke-width': 1 }));
+        const pts = scores.map((s, i) => `${((i / Math.max(1, total)) * 276 + 2).toFixed(1)},${(42 - (s / 100) * 40).toFixed(1)}`).join(' ');
+        chart.appendChild(svgEl('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, points: pts }));
+      }
+      const drops = [];
+      for (let i = 0; i < total; i++) {
+        const isRed = (i % 2) === 0;
+        const drop = isRed ? (scores[i] - scores[i + 1]) : (scores[i + 1] - scores[i]);
+        if (drop > 2) drops.push({ ply: i, nota: state.history[i].notation || String(i + 1), drop });
+      }
+      drops.sort((a, b) => b.drop - a.drop);
+      const list = $('reviewList');
+      if (list) {
+        list.textContent = '';
+        const top3 = drops.slice(0, 3);
+        if (!top3.length) {
+          const ok = document.createElement('div');
+          ok.className = 'muted';
+          ok.textContent = t('reviewNoMistakes');
+          list.appendChild(ok);
+        } else {
+          for (const d of top3) {
+            const stBefore = E.stateAtPly ? E.stateAtPly(state, d.ply) : null;
+            saveMistake({
+              id: `rev_${d.ply}_${d.nota}`,
+              code: stBefore && E.encodePosition ? E.encodePosition(stBefore) : undefined,
+              title: `#${d.ply + 1} ${d.nota}`,
+              desc: t('reviewDropLabel').replace('{drop}', d.drop.toFixed(1))
+            });
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'review-item';
+            const l = document.createElement('span');
+            l.textContent = `#${d.ply + 1} ${d.nota}`;
+            const r = document.createElement('span');
+            r.className = 'review-drop';
+            r.textContent = `-${d.drop.toFixed(1)}%`;
+            row.append(l, r);
+            row.addEventListener('click', () => { viewPly = d.ply; renderAll(); if (evalActive) runEvaluation(); });
+            list.appendChild(row);
+          }
+        }
+      }
+    }
+    setTimeout(step, 8);
   }
 
   // ---- Share / QR / Export / Import ----
@@ -1523,6 +1791,26 @@
       savePrefs();
       renderBoard();
     });
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        prefs.bgTheme = sw.dataset.bgTheme || 'warm';
+        applyBgTheme(prefs.bgTheme, prefs.bgCustom);
+        savePrefs();
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', e => {
+        prefs.bgTheme = 'custom';
+        prefs.bgCustom = e.target.value;
+        applyBgTheme('custom', prefs.bgCustom);
+        savePrefs();
+      });
+    }
+    if ($('reviewMistakesBtn')) $('reviewMistakesBtn').addEventListener('click', runPostGameReview);
+    if ($('reviewCloseBtn')) $('reviewCloseBtn').addEventListener('click', () => {
+      if ($('reviewResults')) $('reviewResults').hidden = true;
+      $('reviewCloseBtn').hidden = true;
+    });
     $('evalProfileSelect').addEventListener('change', e => {
       prefs.evalProfile = e.target.value;
       savePrefs();
@@ -1656,6 +1944,20 @@
     togglePair('pvpUndoConsent', 'pvpUndoNone');
 
     $('newGameBtn').addEventListener('click', () => {
+      const inProgress = state.history.length > 0 && !state.status.over;
+      if (inProgress && !newGameArmed) {
+        newGameArmed = true;
+        $('newGameBtn').textContent = t('newGameConfirm');
+        clearTimeout(newGameArmTimer);
+        newGameArmTimer = setTimeout(() => {
+          newGameArmed = false;
+          if ($('newGameBtn')) $('newGameBtn').textContent = t('newGame');
+        }, 3000);
+        return;
+      }
+      newGameArmed = false;
+      clearTimeout(newGameArmTimer);
+      $('newGameBtn').textContent = t('newGame');
       cancelAi();
       closePvp();
       humanSide = $('optSideGreen').getAttribute('aria-pressed') === 'true' ? 'b' : 'w';
@@ -1810,16 +2112,21 @@
       studyAutoTimer = setTimeout(scheduleNext, 120);
     });
     $('studyEvalBtn').addEventListener('click', () => {
+      if (studyGuess) return;
       evalActive = !evalActive;
       if (!evalActive) evalResult = null;
       renderStatus();
+      updateEvalBar();
       if (evalActive) runEvaluation();
       else renderBoard();
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuess = !studyGuess;
+      if (studyGuess) { studyPrevEval = evalActive; evalActive = false; evalResult = null; }
+      else { evalActive = studyPrevEval; if (evalActive) runEvaluation(); }
       $('studyGuessBtn').setAttribute('aria-pressed', String(studyGuess));
       $('studyStatus').textContent = studyGuess ? t('studyGuessPrompt') : '';
+      renderAll();
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       stopStudyAuto();

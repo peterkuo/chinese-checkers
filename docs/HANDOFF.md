@@ -15,7 +15,11 @@
 - `classics.js`：10 則經引擎驗證的開局、搭橋連跳、Fast-Pace 與殘局／防堵死題庫。
 - `pvp.js` / `qr.js`：零伺服器 PeerJS WebRTC P2P（4 碼房號＋最多 8 人唯讀觀戰）與離線 SVG QR 產生器。
 - `app.js` / `index.html` / `style.css` / `locales.js`：121 洞 SVG 互動盤面、懸停連跳路徑預覽、逐段拋物線跳躍動畫、Web Audio 落子聲與 18 語系 UI。
-- 目前版號：`v002`（依 `docs/REVIEW.md` 完成線上 P2P 致命 Bug 與 Top 3 升級修繕）。
+- 目前版號：`v003`（Wave 2 棋類 `v2`＋`R163` 護眼配色對齊）。
+
+## Wave 2 修繕紀錄（2026-12-27，`v003`）
+- 手機直向改採 5 層 Flex 直列（徹底修復 `.topbar` 67px 雙行與 **`status-bar → #boardSvg` 131px 巨大空白**，間距降至 `≤ 24px`），`#language` 收進 `#helpDialog` 偏好設定頂端、`.menu-stack` 補 `minmax(0, 1fr)` 清零全部 `stability-lint` 警告。
+- 新增 `R163` 護眼背景與功能區同步配色（6 組預設色票＋自訂 `<input type="color">`、深色模式棋盤微降亮度 `0.93`）；新增 `#evalBar` 細長勝率條（`position: absolute` 0px 擠移）、終局 `#reviewStrip` 覆盤找 3 大失誤＋迷你 SVG 曲線＋錯題本分頁、猜招 v2（暫停評估、±3% 好手同認）、進行中 `#newGameBtn` 3 秒二次確認（R099）；18 語系全齊。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - 以 `node tools/offline.mjs` 產生 `offline.html`；全站零外部字型／圖片素材，圖示由 `tools/icons.mjs` 程式繪製，採 MIT License © 2026 TaiOne。
