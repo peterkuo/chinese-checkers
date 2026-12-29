@@ -848,7 +848,9 @@
     if (mode !== 'ai' || state.status.over || state.turn === humanSide) return;
     aiThinking = true;
     renderStatus();
-    aiTimer = setTimeout(() => {
+    const scheduledGame = state;
+    const timer = aiTimer = setTimeout(() => {
+      if (aiTimer !== timer || state !== scheduledGame || mode !== 'ai' || state.turn === humanSide) return;
       aiThinking = false;
       if (mode !== 'ai' || state.status.over || state.turn === humanSide) {
         renderStatus();
@@ -1539,6 +1541,8 @@
   }
 
   function startOnlineHost() {
+    cancelAi();
+    aiTimer = null;
     closePvp();
     const code = BoardPvP.generateRoomCode();
     pvpRoomCode = code;
@@ -1590,6 +1594,8 @@
       $('pvpLobbyStatus').textContent = t('pvpInvalidCode');
       return;
     }
+    cancelAi();
+    aiTimer = null;
     closePvp();
     pvpRoomCode = code;
     pvpRole = 'guest';

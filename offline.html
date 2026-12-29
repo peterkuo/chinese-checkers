@@ -1613,7 +1613,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -10001,7 +10001,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (mode !== 'ai' || state.status.over || state.turn === humanSide) return;
     aiThinking = true;
     renderStatus();
-    aiTimer = setTimeout(() => {
+    const scheduledGame = state;
+    const timer = aiTimer = setTimeout(() => {
+      if (aiTimer !== timer || state !== scheduledGame || mode !== 'ai' || state.turn === humanSide) return;
       aiThinking = false;
       if (mode !== 'ai' || state.status.over || state.turn === humanSide) {
         renderStatus();
@@ -10692,6 +10694,8 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function startOnlineHost() {
+    cancelAi();
+    aiTimer = null;
     closePvp();
     const code = BoardPvP.generateRoomCode();
     pvpRoomCode = code;
@@ -10743,6 +10747,8 @@ if (typeof module !== 'undefined' && module.exports) {
       $('pvpLobbyStatus').textContent = t('pvpInvalidCode');
       return;
     }
+    cancelAi();
+    aiTimer = null;
     closePvp();
     pvpRoomCode = code;
     pvpRole = 'guest';

@@ -52,3 +52,7 @@ node tools/preview.mjs 4208
 - **手機版面釋放與觸控體驗**：移除永遠停用的 `#evalOpponentSelect`，手機 `#playBar` 從 3 列精簡為 2 列（上列 `↶ ↷ ⇅ ◎` 四鈕、下列 `↺ 新局` + `☰ 模式` + 條件式 `evalSelfSelect`，按鈕高度 `44px` 符合 `R100`），釋放 `.board-wrap` 垂直空間並為 121 洞加上 `r="15.5"` 透明點擊感應圓；同機對弈補齊跳法／勝利規則切換；`#helpDialog` 內的 Siri／自動化教學收合進 `<details>`。
 - **打譜動畫與評估狀態同步**：`#studyPlayBtn` 自動打譜與 `#studyNextBtn` 補上 `animateMovePath` 分段拋物線跳躍動畫；開新局／重開殘局／殘局開始／接管／匯入／Rematch 同步重算 `evalActive`；18 語系補齊 `pvpOppAssistOn` 與 `pvpResignConfirm`；`tests/audit-all.mjs` 補上 P2P UI 接線防回歸測試。
 - **驗證結果**：已重建 `offline.html`（`v002`），`node --test tools/verify.mjs tests/audit-all.mjs`（22/22 PASS）、`stability-lint`（0 error / 0 warn）、`stability-smoke`（5/5 gates PASS）。
+
+## v004 回歸檢查
+
+進入連線房時撤銷舊 AI 計時器。R252 再核對棋局與控制權，避免延遲動作干擾新局。
