@@ -56,3 +56,11 @@ node tools/preview.mjs 4208
 ## v004 回歸檢查
 
 進入連線房時撤銷舊 AI 計時器。R252 再核對棋局與控制權，避免延遲動作干擾新局。
+
+## 2026-12-29 · wave5 CHINESE-CHECKERS-P2-001、CHINESE-CHECKERS-P2-002
+
+已修正「同機未確認就回退、猜著狀態仍可看到正解」。Chrome 本機與離線版回測及專案驗證 18 項通過，靜態檢查無新增項目。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 clipboard-missing-execcommand、css-top-gap-double-safe-area、hardware-missing-pagehide、lifecycle-audio、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 18 項及 strict 通過。沿用本機候選，未提交、未發布。

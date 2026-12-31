@@ -954,15 +954,21 @@ footer a { color: var(--accent); }
 /* Desktop Two-Column Layout (aligned with xiangqi) */
 @media (min-width: 900px) and (min-height: 580px) {
   body {
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 10px 14px;
   }
   main {
     display: grid;
-    max-width: 1120px;
-    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 400px);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    gap: 8px 20px;
-    align-items: start;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: stretch;
   }
   .review-strip {
     grid-column: 2;
@@ -971,21 +977,30 @@ footer a { color: var(--accent); }
     z-index: 3;
   }
   .topbar {
-    grid-column: 1 / -1;
+    grid-column: 2;
     grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
   #language {
     min-width: 118px;
     max-width: 150px;
   }
   .board-stage {
     grid-column: 1;
-    grid-row: 2 / 5;
+    grid-row: 1 / -1;
     height: 100%;
+    min-height: 0;
     align-self: stretch;
   }
   .board-wrap {
-    max-width: min(100%, calc((100dvh - 104px) * 0.926));
+    width: auto;
+    height: 100%;
+    max-width: min(100%, calc((100dvh - 20px) * 0.926));
+    max-height: calc(100dvh - 20px);
   }
   .status-bar {
     grid-column: 2;
@@ -996,7 +1011,9 @@ footer a { color: var(--accent); }
     grid-row: 3;
     flex-wrap: wrap;
     align-content: flex-start;
-    max-height: 150px;
+    min-height: 0;
+    max-height: none;
+    height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--surface);
@@ -1007,9 +1024,13 @@ footer a { color: var(--accent); }
   #playBar, #setupBar, #studyBar {
     grid-column: 2;
     grid-row: 4;
-    align-self: start;
+    align-self: end;
   }
   #pvpConsentBanner, #pvpOppAssistBar, #copyFallbackRow {
     grid-column: 2;
   }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
 }

@@ -965,15 +965,21 @@ footer a { color: var(--accent); }
 /* Desktop Two-Column Layout (aligned with xiangqi) */
 @media (min-width: 900px) and (min-height: 580px) {
   body {
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 10px 14px;
   }
   main {
     display: grid;
-    max-width: 1120px;
-    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 400px);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    gap: 8px 20px;
-    align-items: start;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: stretch;
   }
   .review-strip {
     grid-column: 2;
@@ -982,21 +988,30 @@ footer a { color: var(--accent); }
     z-index: 3;
   }
   .topbar {
-    grid-column: 1 / -1;
+    grid-column: 2;
     grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
   #language {
     min-width: 118px;
     max-width: 150px;
   }
   .board-stage {
     grid-column: 1;
-    grid-row: 2 / 5;
+    grid-row: 1 / -1;
     height: 100%;
+    min-height: 0;
     align-self: stretch;
   }
   .board-wrap {
-    max-width: min(100%, calc((100dvh - 104px) * 0.926));
+    width: auto;
+    height: 100%;
+    max-width: min(100%, calc((100dvh - 20px) * 0.926));
+    max-height: calc(100dvh - 20px);
   }
   .status-bar {
     grid-column: 2;
@@ -1007,7 +1022,9 @@ footer a { color: var(--accent); }
     grid-row: 3;
     flex-wrap: wrap;
     align-content: flex-start;
-    max-height: 150px;
+    min-height: 0;
+    max-height: none;
+    height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--surface);
@@ -1018,11 +1035,15 @@ footer a { color: var(--accent); }
   #playBar, #setupBar, #studyBar {
     grid-column: 2;
     grid-row: 4;
-    align-self: start;
+    align-self: end;
   }
   #pvpConsentBanner, #pvpOppAssistBar, #copyFallbackRow {
     grid-column: 2;
   }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
 }
 </style>
 </head>
@@ -1613,7 +1634,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -9388,6 +9409,11 @@ if (typeof module !== 'undefined' && module.exports) {
 
   // ---- Sound (Web Audio marble click, zero silent audio) ----
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
   function playClickSound(pitch = 560) {
     if (!prefs.sound) return;
     try {
@@ -9439,11 +9465,9 @@ if (typeof module !== 'undefined' && module.exports) {
 
   async function copyText(text, okMsg, anchorEl) {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        showToast(okMsg || t('copiedUrl'), anchorEl);
-        return true;
-      }
+      await copyWithFallback(text);
+      showToast(okMsg || t('copiedUrl'), anchorEl);
+      return true;
     } catch {}
     const row = $('copyFallbackRow');
     const inp = $('copyFallbackInput');
@@ -10262,7 +10286,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('studyTitle').textContent = Classics.localized(studyGame.title, lang);
     const noteEl = $('studyNote');
     const noteTxt = Classics.localized(studyGame.note, lang);
-    noteEl.textContent = noteTxt;
+    noteEl.textContent = studyGuess && studyPly < studyGame.moves.length ? '' : noteTxt;
     noteEl.hidden = !noteTxt;
 
     const listEl = $('studyMoves');
@@ -10278,7 +10302,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'move-chip' + (studyPly === idx + 1 ? ' active' : '');
-      chip.textContent = `${idx + 1}. ${mv}`;
+      chip.textContent = `${idx + 1}. ${studyGuess && idx >= studyPly ? '?' : mv}`;
       chip.addEventListener('click', () => {
         stopStudyAuto();
         studyPly = idx + 1;
@@ -10982,7 +11006,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     // Play bar
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'pvp') {
         if (pvpRules.undo === 'consent' && pvpSession) {
           pvpSession.send({ type: 'proposeUndo' });
@@ -11009,6 +11033,32 @@ if (typeof module !== 'undefined' && module.exports) {
       saveGame();
       renderAll();
       if (evalActive) runEvaluation();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpConsentUndoMsg');
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
@@ -11490,6 +11540,29 @@ if (typeof module !== 'undefined' && module.exports) {
   bindEvents();
   applyLanguage();
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.querySelector('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
 </script>
 </body>
 </html>
